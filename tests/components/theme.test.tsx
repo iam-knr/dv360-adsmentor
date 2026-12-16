@@ -79,7 +79,9 @@ describe('no hard-coded colours', () => {
     .filter((f) => /\.(ts|tsx)$/.test(f))
     .filter((f) => !f.endsWith(join('lib', 'theme', 'tokens.ts')))
     // Other sessions own these stubs; the rule is about the files P3-04 owns.
-    .filter((f) => !f.includes(join('components', 'targeting')));
+    .filter((f) => !f.includes(join('components', 'targeting')))
+    // The public marketing landing page (360sim.tech) carries its own brand palette, outside the app theme.
+    .filter((f) => !f.includes(join('components', 'landing')));
 
   it('finds the files it is meant to check', () => {
     expect(files.length).toBeGreaterThan(30);
