@@ -4,6 +4,7 @@
 // work like the other metrics routes (routes.md 8.0).
 import { NextResponse } from 'next/server';
 import { resolveSession } from '@/lib/auth/session';
+import { defaultRange } from '@/lib/campaigns/range';
 import { withSandbox } from '@/lib/db';
 import {
   DateRangeParamError,
@@ -52,7 +53,9 @@ export async function GET(request: Request) {
       if (!parent) return null;
       const currency = parent.advertiser.currencyCode;
       const ids = [parent.id];
-      const ctx = await resolveRangeForEntity(tx, sandboxId, level, parent.id, d);
+      const first = await resolveRangeForEntity(tx, sandboxId, level, parent.id, d);
+      // No `d`: use the same default range as the list page below the strip (not the API's one-day default).
+      const ctx = d ? first : { ...first, range: defaultRange(first.today) };
       const cards = await getChartCardDataTx(tx, {
         level,
         ids,
