@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import GlobalStyles from '@mui/material/GlobalStyles';
 import Typography from '@mui/material/Typography';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 
@@ -163,6 +164,8 @@ function Section({ children, bg, id }: { children: React.ReactNode; bg?: string;
 export function Landing() {
   return (
     <Box sx={{ color: INK, bgcolor: '#fff', minHeight: '100vh' }}>
+      {/* The app theme gives body a desktop min-width; this public page must fit phones. */}
+      <GlobalStyles styles={{ body: { minWidth: '0 !important' } }} />
       {/* Top bar */}
       <Box
         component="header"
