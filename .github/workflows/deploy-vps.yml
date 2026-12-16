@@ -1,0 +1,55 @@
+name: deploy-vps
+# Manual deploy to the 360sim.tech VPS. The build happens here (GitHub runner, 16 GB RAM), never on the VPS, so the other
+# sites on that server are not squeezed for memory. The VPS never pulls from GitHub, so this keeps working if the repo
+# becomes private: GitHub connects to the VPS over SSH, not the other way round.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to deploy
+        default: main
+        required: true
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      # Build with placeholder env only: the real app.env stays on the VPS and is never copied to GitHub.
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
+          DIRECT_URL: postgresql://build:build@127.0.0.1:5432/build
+          AUTH_SECRET: build-only-secret-build-only-secret
+          AUTH_TRUST_HOST: 'true'
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Package build
+        run: |
+          echo "${GITHUB_SHA}" > .next/COMMIT_SHA
+          tar -czf /tmp/next-build.tgz .next
+          ls -lh /tmp/next-build.tgz
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.VPS_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Upload and switch over on the VPS
+        run: |
+          SSH="ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}"
+          scp -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes /tmp/next-build.tgz scripts/deploy-vps.sh \
+            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/tmp/
+          $SSH "bash /tmp/deploy-vps.sh /tmp/next-build.tgz ${GITHUB_SHA}"
