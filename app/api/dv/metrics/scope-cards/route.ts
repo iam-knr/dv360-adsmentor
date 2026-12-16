@@ -17,7 +17,6 @@ import { parseIdRef, whereId } from '@/lib/routes/params';
 export const dynamic = 'force-dynamic';
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
-const MAX_IDS = 1000;
 
 function fail(error: string, status: number, message?: string) {
   return NextResponse.json(
@@ -44,33 +43,16 @@ export async function GET(request: Request) {
   try {
     const data = await withSandbox(sandboxId, async (tx) => {
       const select = { id: true, advertiser: { select: { currencyCode: true } } } as const;
-      const level = scope === 'CAMPAIGN' ? ('io' as const) : ('li' as const);
-      let currency: string;
-      let ids: string[];
-      if (scope === 'CAMPAIGN') {
-        const parent = await tx.campaign.findFirst({ where: whereId(ref), select });
-        if (!parent) return null;
-        currency = parent.advertiser.currencyCode;
-        ids = (
-          await tx.insertionOrder.findMany({
-            where: { campaignId: parent.id },
-            select: { id: true },
-            take: MAX_IDS,
-          })
-        ).map((r) => r.id);
-      } else {
-        const parent = await tx.insertionOrder.findFirst({ where: whereId(ref), select });
-        if (!parent) return null;
-        currency = parent.advertiser.currencyCode;
-        ids = (
-          await tx.lineItem.findMany({
-            where: { ioId: parent.id },
-            select: { id: true },
-            take: MAX_IDS,
-          })
-        ).map((r) => r.id);
-      }
-      const ctx = await resolveRangeForEntity(tx, sandboxId, level, ids[0], d);
+      // The entity itself, so its own KPI and goal drive Avg. performance (the child rows may carry different KPIs).
+      const level = scope === 'CAMPAIGN' ? ('campaign' as const) : ('io' as const);
+      const parent =
+        scope === 'CAMPAIGN'
+          ? await tx.campaign.findFirst({ where: whereId(ref), select })
+          : await tx.insertionOrder.findFirst({ where: whereId(ref), select });
+      if (!parent) return null;
+      const currency = parent.advertiser.currencyCode;
+      const ids = [parent.id];
+      const ctx = await resolveRangeForEntity(tx, sandboxId, level, parent.id, d);
       const cards = await getChartCardDataTx(tx, {
         level,
         ids,

@@ -76,7 +76,13 @@ function actualText(kpi: Kpi, v: number, currency: string): string {
 
 function AvgPerformanceBody({ card, today }: { card: CardOf<'avgPerformance'>; today: string }) {
   const kpi: Kpi | null = card.kpi;
-  if (!kpi || kpi === 'OTHER') return null;
+  if (!kpi || kpi === 'OTHER') {
+    return (
+      <Typography variant="caption" component="p">
+        No performance goal set
+      </Typography>
+    );
+  }
   const lowerIsBetter = (MONEY_KPIS as readonly string[]).includes(kpi);
   const goalText = isCurrencyCode(card.currency)
     ? kpiGoalText(kpi, card.goal, card.currency)
