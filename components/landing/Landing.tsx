@@ -43,6 +43,32 @@ const practise = [
   },
 ];
 
+const highlights = [
+  'Your own private sandbox',
+  'Follows the real DV360 layout',
+  'Time moves forward, delivery fills in',
+  'No real ads, no real spend',
+];
+
+export const faqs = [
+  {
+    q: 'Is this the real Display & Video 360?',
+    a: 'No. It is a training simulator that follows the real DV360 layout. No real ads run and no money is spent. It is not affiliated with or endorsed by Google.',
+  },
+  {
+    q: 'Do I need a DV360 login of my own?',
+    a: 'No. Message us on WhatsApp with your name and email and we create your account. Your sandbox, with an advertiser and sample creatives, builds in about a minute.',
+  },
+  {
+    q: 'How do I see results if no real ads run?',
+    a: 'Activate what you built. The simulator moves time forward and fills in delivery, so you can read impressions, clicks and spend and then fix your setup.',
+  },
+  {
+    q: 'Can a whole class or team join?',
+    a: 'Yes. Tell us you are joining with a class when you message. Every person gets their own seat and their own sandbox.',
+  },
+];
+
 const steps = [
   {
     n: '1',
@@ -160,9 +186,20 @@ export function Landing() {
           }}
         >
           <BrandLogo height={30} />
-          <Button variant="outlined" href="/sim/login" sx={{ textTransform: 'none' }}>
-            Sign in
-          </Button>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Button
+              variant="contained"
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              sx={{ textTransform: 'none', display: { xs: 'none', sm: 'inline-flex' } }}
+            >
+              Get access
+            </Button>
+            <Button variant="outlined" href="/sim/login" sx={{ textTransform: 'none' }}>
+              Sign in
+            </Button>
+          </Box>
         </Box>
       </Box>
 
@@ -172,7 +209,10 @@ export function Landing() {
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '1.1fr 0.9fr' },
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: 'minmax(0, 1.1fr) minmax(0, 0.9fr)',
+              },
               gap: { xs: 5, md: 8 },
               alignItems: 'center',
             }}
@@ -224,6 +264,37 @@ export function Landing() {
                   I already have a login
                 </Button>
               </Box>
+              <Box
+                component="ul"
+                aria-label="Highlights"
+                sx={{
+                  m: 0,
+                  mt: 3,
+                  p: 0,
+                  listStyle: 'none',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 1,
+                }}
+              >
+                {highlights.map((h) => (
+                  <Box
+                    component="li"
+                    key={h}
+                    sx={{
+                      border: `1px solid ${LINE}`,
+                      borderRadius: 999,
+                      px: 1.75,
+                      py: 0.5,
+                      fontSize: 13.5,
+                      color: MUTED,
+                      bgcolor: SOFT,
+                    }}
+                  >
+                    {h}
+                  </Box>
+                ))}
+              </Box>
             </Box>
 
             {/* Mock of the tool: campaign → IO → line item with delivery */}
@@ -236,6 +307,7 @@ export function Landing() {
                 overflow: 'hidden',
                 bgcolor: '#fff',
                 fontSize: 13,
+                minWidth: 0,
               }}
             >
               <Box
@@ -256,55 +328,80 @@ export function Landing() {
                 <Typography sx={{ fontSize: 12, color: MUTED, mb: 0.5 }}>
                   Demo advertiser › Winter sale › Prospecting IO
                 </Typography>
-                <Typography sx={{ fontSize: 18, fontWeight: 500, mb: 2 }}>Line items</Typography>
+                <Typography sx={{ fontSize: 18, fontWeight: 500, mb: 1 }}>Line items</Typography>
                 <Box
-                  component="table"
                   sx={{
-                    width: '100%',
-                    borderCollapse: 'collapse',
-                    '& th, & td': { textAlign: 'left', py: 1, borderBottom: `1px solid ${LINE}` },
-                    '& th': { color: MUTED, fontWeight: 500, fontSize: 12 },
-                    '& td.n, & th.n': { textAlign: 'right' },
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 0.75,
+                    fontSize: 12,
+                    color: '#1e8e3e',
+                    mb: 1.5,
+                    '@keyframes simPulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.3 } },
+                    '& .dot': {
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      bgcolor: '#1e8e3e',
+                      animation: 'simPulse 1.6s ease-in-out infinite',
+                    },
+                    '@media (prefers-reduced-motion: reduce)': { '& .dot': { animation: 'none' } },
                   }}
                 >
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Status</th>
-                      <th className="n">Impr.</th>
-                      <th className="n">Clicks</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[
-                      ['Display 300x250', 'Active', '48,210', '96'],
-                      ['Video 15s', 'Active', '21,904', '41'],
-                      ['Retargeting', 'Draft', '0', '0'],
-                    ].map(([name, status, impr, clicks]) => (
-                      <tr key={name}>
-                        <td>{name}</td>
-                        <td>
-                          <Box
-                            component="span"
-                            sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}
-                          >
+                  <span className="dot" />
+                  Simulated clock running
+                </Box>
+                <Box sx={{ overflowX: 'auto' }}>
+                  <Box
+                    component="table"
+                    sx={{
+                      width: '100%',
+                      minWidth: 300,
+                      borderCollapse: 'collapse',
+                      '& th, & td': { textAlign: 'left', py: 1, borderBottom: `1px solid ${LINE}` },
+                      '& th': { color: MUTED, fontWeight: 500, fontSize: 12 },
+                      '& td.n, & th.n': { textAlign: 'right' },
+                    }}
+                  >
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th className="n">Impr.</th>
+                        <th className="n">Clicks</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[
+                        ['Display 300x250', 'Active', '48,210', '96'],
+                        ['Video 15s', 'Active', '21,904', '41'],
+                        ['Retargeting', 'Draft', '0', '0'],
+                      ].map(([name, status, impr, clicks]) => (
+                        <tr key={name}>
+                          <td>{name}</td>
+                          <td>
                             <Box
                               component="span"
-                              sx={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: '50%',
-                                bgcolor: status === 'Active' ? '#1e8e3e' : '#9aa0a6',
-                              }}
-                            />
-                            {status}
-                          </Box>
-                        </td>
-                        <td className="n">{impr}</td>
-                        <td className="n">{clicks}</td>
-                      </tr>
-                    ))}
-                  </tbody>
+                              sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75 }}
+                            >
+                              <Box
+                                component="span"
+                                sx={{
+                                  width: 8,
+                                  height: 8,
+                                  borderRadius: '50%',
+                                  bgcolor: status === 'Active' ? '#1e8e3e' : '#9aa0a6',
+                                }}
+                              />
+                              {status}
+                            </Box>
+                          </td>
+                          <td className="n">{impr}</td>
+                          <td className="n">{clicks}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Box>
                 </Box>
                 <Typography sx={{ fontSize: 12, color: MUTED, mt: 1.5 }}>
                   Sample numbers from a sandbox. No real ads run.
@@ -319,7 +416,7 @@ export function Landing() {
           <Typography component="h2" sx={{ fontSize: { xs: 26, md: 32 }, fontWeight: 500, mb: 1 }}>
             What you can practise
           </Typography>
-          <Typography sx={{ color: MUTED, fontSize: 17, mb: 4, maxWidth: 680 }}>
+          <Typography sx={{ color: MUTED, fontSize: 17, mb: 4, mt: 0.5, maxWidth: 680 }}>
             The screens follow the real DV360 layout, so what you learn here carries over when you
             get a live seat.
           </Typography>
@@ -418,6 +515,46 @@ export function Landing() {
           </Box>
         </Section>
 
+        {/* FAQ */}
+        <Section id="faq">
+          <Typography component="h2" sx={{ fontSize: { xs: 26, md: 32 }, fontWeight: 500, mb: 3 }}>
+            Questions
+          </Typography>
+          <Box sx={{ display: 'grid', gap: 1.5, maxWidth: 820 }}>
+            {faqs.map((f) => (
+              <Box
+                component="details"
+                key={f.q}
+                sx={{
+                  border: `1px solid ${LINE}`,
+                  borderRadius: 2,
+                  px: 2.5,
+                  py: 1.75,
+                  '& summary': {
+                    cursor: 'pointer',
+                    fontWeight: 600,
+                    fontSize: 16,
+                    listStyle: 'none',
+                  },
+                  '& summary::-webkit-details-marker': { display: 'none' },
+                  '& summary::after': {
+                    content: '"+"',
+                    float: 'right',
+                    color: BLUE,
+                    fontWeight: 500,
+                  },
+                  '&[open] summary::after': { content: '"–"' },
+                  '& summary:focus-visible': { outline: `3px solid ${BLUE}`, outlineOffset: 4 },
+                }}
+              >
+                <summary>{f.q}</summary>
+                <Typography sx={{ color: MUTED, fontSize: 15, lineHeight: 1.6, mt: 1.25 }}>
+                  {f.a}
+                </Typography>
+              </Box>
+            ))}
+          </Box>
+        </Section>
         {/* Final CTA */}
         <Section id="access">
           <Box
